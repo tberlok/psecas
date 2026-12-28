@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_fourier_differentation(show=False):
     """Test the differentation routine of FourierGrid"""
     import numpy as np
@@ -84,6 +87,28 @@ def test_fourier_interpolation(show=False):
     np.testing.assert_allclose(y_fine, y_interpolated, atol=1e-12)
 
     return (y_fine, y_interpolated)
+
+
+@pytest.mark.parametrize("zmin", [-2.3, 0.0, 1.3])
+@pytest.mark.parametrize("complex_input", [False, True])
+def test_fourier_interpolation_shifted_domain(zmin, complex_input):
+    import numpy as np
+    from psecas import FourierGrid
+
+    grid = FourierGrid(16, zmin, zmin + 3.7)
+    z_fine = np.linspace(grid.zmin, grid.zmax, 57)
+
+    def exact(z):
+        phase = 2 * np.pi * (z - grid.zmin) / grid.L
+        y = np.cos(3 * phase) + 0.2 * np.sin(5 * phase)
+        if complex_input:
+            y = y + 1j * np.sin(2 * phase)
+        return y
+
+    y = exact(grid.zg)
+    np.testing.assert_allclose(
+        grid.interpolate(z_fine, y), exact(z_fine), atol=1e-12, rtol=0
+    )
 
 
 if __name__ == "__main__":

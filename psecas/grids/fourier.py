@@ -91,7 +91,8 @@ class FourierGrid(Grid):
         n = freq_shift*self.N
 
         def to_grid(z):
-            y = np.sum(akshift*np.exp(2*np.pi*1j*n*(z-self.dz/2)/self.L))
+            # FFT samples start at the first cell centre, not at zero.
+            y = np.sum(akshift*np.exp(2*np.pi*1j*n*(z-self.zmin-self.dz/2)/self.L))
             return y/np.sqrt(self.N)
 
         to_grid_v = np.vectorize(to_grid)

@@ -42,23 +42,22 @@ class FourierGrid(Grid):
         dz = 2.0 * pi / N
         zg = dz * np.arange(1, N + 1) - dz / 2
 
-        column = np.hstack(
-            [
-                0.0,
-                0.5
-                * (-1.0) ** np.arange(1, N)
-                / tan(np.arange(1, N) * dz / 2.0),
-            ]
-        )
-        d1 = toeplitz(column, column[np.hstack([0, range(N - 1, 0, -1)])])
+        k = arange(1, N)
+        theta = k * dz / 2
+        sign = (-1.0) ** k
 
-        y = np.hstack(
-            [
-                -pi ** 2 / (3 * dz ** 2) - 1 / 6,
-                -0.5 * (-1) ** arange(1, N) / sin(dz * arange(1, N) / 2) ** 2,
-            ]
-        )
-        d2 = toeplitz(y)
+        # The periodic differentiation formulas depend on the parity of N.
+        if N % 2 == 0:
+            first = 0.5 * sign / tan(theta)
+            diagonal = -pi ** 2 / (3 * dz ** 2) - 1 / 6
+            second = -0.5 * sign / sin(theta) ** 2
+        else:
+            first = 0.5 * sign / sin(theta)
+            diagonal = (1.0 - N ** 2) / 12
+            second = -first / tan(theta)
+
+        d1 = toeplitz(np.hstack([0.0, first]), np.hstack([0.0, first[::-1]]))
+        d2 = toeplitz(np.hstack([diagonal, second]))
         self.zg = zg * L / (2 * pi) + zmin
         self.d0 = np.eye(N)
         self.d1 = d1 / factor

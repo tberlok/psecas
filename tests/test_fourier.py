@@ -44,6 +44,36 @@ def test_fourier_differentation(show=False):
     return (yp_num, yp_exac)
 
 
+def test_fourier_constant_on_odd_grids():
+    """A constant has zero first and second derivatives, even at the seam."""
+    import numpy as np
+    from psecas import FourierGrid
+
+    for N in (1, 33):
+        grid = FourierGrid(N, 0, 2 * np.pi)
+        values = np.ones(N)
+        np.testing.assert_allclose(grid.der(values), 0, atol=1e-12)
+        np.testing.assert_allclose(grid.dder(values), 0, atol=1e-12)
+
+
+def test_fourier_derivatives_on_odd_and_even_grids():
+    """Differentiate a periodic mode on a domain of length other than 2 pi."""
+    import numpy as np
+    from psecas import FourierGrid
+
+    for N in (16, 17):
+        grid = FourierGrid(N, -1, 3)
+        k = 6 * np.pi / grid.L
+        phase = k * (grid.zg - grid.zmin)
+        values = np.sin(phase)
+        np.testing.assert_allclose(
+            grid.der(values), k * np.cos(phase), rtol=0, atol=1e-12
+        )
+        np.testing.assert_allclose(
+            grid.dder(values), -k ** 2 * values, rtol=0, atol=1e-12
+        )
+
+
 def test_fourier_interpolation(show=False):
     """Test the inperpolation routine of FourierGrid"""
     import numpy as np
